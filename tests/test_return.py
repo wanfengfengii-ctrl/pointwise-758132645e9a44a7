@@ -101,6 +101,37 @@ class ReturnTests(HTTPTestCase):
         self.assertEqual(shift.switch()['cutoff'], 5)
         self.assertEqual([shift.next_live(after)['segment']['number'] for after in range(2, 6)], [3, 4, 5, 6])
 
+    def test_missing_custody_reports_pending(self):
+        shift = self.start_shift(window=1)
+        shift.split_sources()
+        # Occurrence 4 was emitted while replay was offline, so it never
+        # reached the archive; with a one-occurrence window it has also rolled
+        # out of the live buffer.  The switch can only report it as missing.
+        refused = shift.switch()
+        self.assertEqual((refused['status'], refused['reason'], refused['missing']),
+                         ('pending', 'missing_custody', [4]))
+        self.assertEqual(shift.lookup('switch', 'return-1')['status'], 'pending')
+        third = shift.take()
+        self.assertEqual(third['segment']['number'], 3)
+        self.assertEqual(shift.confirm(third, 'confirm-3')['confirmed_through'], 3)
+        still = shift.switch()
+        self.assertEqual((still['status'], still['reason'], still['missing']),
+                         ('pending', 'missing_custody', [4]))
+        self.assert_rejected(shift.request('live', '/live_read', switch_id='return-1', after=3), 'invalid_switch')
+
+    def test_switch_receipt_survives_live_restart(self):
+        shift = self.start_shift()
+        shift.split_sources()
+        switched = shift.switch()
+        shift.stop('replay')
+        shift.restart('live')
+        self.assertEqual(shift.switch(), switched)
+        self.assertEqual(shift.lookup('switch', 'return-1'), switched)
+        self.assert_rejected(shift.request('live', '/switch', session='other', switch_id='return-1'),
+                             'switch_argument_mismatch')
+        self.assert_rejected(shift.request('live', '/live_read', switch_id='return-1', after=0),
+                             'invalid_resume_cursor')
+
     def test_cutoff_behind_initial_cursor(self):
         shift = self.start_shift()
         shift.publish()

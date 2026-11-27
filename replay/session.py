@@ -57,10 +57,10 @@ def record_handoff(db, program, session, switch_id, confirmed_through, cutoff):
         ):
             return {"status": "handoff_conflict"}
     else:
-        if cutoff < confirmed_through:
+        if confirmed_through != current.confirmed_through or cutoff < confirmed_through:
             return {"status": "boundary_changed"}
         db.execute(
-            "UPDATE sessions SET cutoff = ? WHERE program = ? AND session = ?",
-            (cutoff, program, session),
+            "UPDATE sessions SET switch_id = ?, cutoff = ? WHERE program = ? AND session = ?",
+            (switch_id, cutoff, program, session),
         )
     return {"status": "committed", "confirmed_through": confirmed_through, "cutoff": cutoff}
