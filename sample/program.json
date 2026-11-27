@@ -1,0 +1,12 @@
+{
+  "program": "yq-evening",
+  "segments": [
+    {"tick": 1, "name": "Z 开场", "text": "门廊的灯亮起。"},
+    {"tick": 1, "name": "A 雨声", "text": "两个人走进雨里。"},
+    {"tick": 2, "name": "远处一", "text": "远处亮了一扇窗。"},
+    {"tick": 3, "name": "远处二", "text": "远处亮了一扇窗。"},
+    {"tick": 4, "name": "归来", "text": "雨停了，孩子走回来。"},
+    {"tick": 5, "name": "银幕", "text": "银幕上的船靠岸。"},
+    {"tick": 6, "name": "片尾", "text": "灯光渐暗，字幕升起。"}
+  ]
+}
